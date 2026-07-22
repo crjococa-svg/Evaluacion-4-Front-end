@@ -1,0 +1,17 @@
+.bg-custom-navbar {
+  background-color: var(--eco-verde-oscuro) !important;
+}
+
+.bg-custom-badge {
+  background-color: var(--eco-ocre) !important;
+  color: white;
+}
+
+.navbar-brand {
+  font-size: 1.4rem;
+  letter-spacing: 0.5px;
+}
+
+.nav-link:hover {
+  color: var(--eco-arena) !important;
+}

@@ -1,0 +1,51 @@
+:root {
+  --eco-verde-oscuro: #2d3a22;
+  --eco-verde-medio: #4a5d3e;
+  --eco-ocre: #b87333;
+  --eco-ocre-suave: #d4a373;
+  --eco-arena: #f4f1de;
+  --eco-tierra: #8c6239;
+  --eco-texto: #2b2b2b;
+}
+
+body {
+  background-color: var(--eco-arena);
+  color: var(--eco-texto);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+}
+
+.bg-custom-navbar {
+  background-color: var(--eco-verde-oscuro) !important;
+}
+
+.btn-custom-primary {
+  background-color: var(--eco-verde-medio);
+  color: white;
+  border: none;
+}
+
+.btn-custom-primary:hover {
+  background-color: var(--eco-verde-oscuro);
+  color: var(--eco-arena);
+}
+
+.btn-custom-secondary {
+  background-color: var(--eco-ocre);
+  color: white;
+  border: none;
+}
+
+.btn-custom-secondary:hover {
+  background-color: var(--eco-tierra);
+  color: white;
+}
+
+.text-custom-ocre {
+  color: var(--eco-ocre-suave) !important;
+}
+
+.card-pedido {
+  border: 1px solid rgba(140, 98, 57, 0.2);
+  background-color: #ffffff;
+}
