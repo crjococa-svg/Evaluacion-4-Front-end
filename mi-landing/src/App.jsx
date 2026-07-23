@@ -1,27 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Footer from './components/Footer';
 import ProductCatalog from './components/ProductCatalog';
 import ShoppingCart from './components/ShoppingCart';
 import OrdersList from './components/OrdersList';
-import { crearCompra, obtenerProductos } from './services/ropaApi';
+import { crearCompra, obtenerProductos, actualizarCompra, eliminarCompra } from './services/ropaApi';
 
 // Productos locales (catálogo de EcoWear)
 const PRODUCTOS_INICIALES = [
   {
     id: 1,
-    nombre: 'Polera de Algodón Orgánico',
+    nombre: 'Polera de Algodón ',
     tipo: 'Polera',
     talla: 'M',
     color: 'Blanco',
     precio: 25000,
-    imagen: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400&auto=format&fit=crop&q=80'
+    imagen: 'https://plus.unsplash.com/premium_photo-1718913936342-eaafff98834b?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
   },
   {
     id: 2,
     nombre: 'Pantalón Reciclado Ecovida',
     tipo: 'Pantalón',
     talla: '42',
-    color: 'Negro',
+    color: 'Gris',
     precio: 38000,
     imagen: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400&auto=format&fit=crop&q=80'
   },
@@ -30,7 +32,7 @@ const PRODUCTOS_INICIALES = [
     nombre: 'Vestido Sustentable de Lino',
     tipo: 'Vestido',
     talla: 'S',
-    color: 'Beige',
+    color: 'Rojo',
     precio: 45000,
     imagen: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&auto=format&fit=crop&q=80'
   },
@@ -39,7 +41,7 @@ const PRODUCTOS_INICIALES = [
     nombre: 'Casaca Eco',
     tipo: 'Casaca',
     talla: 'L',
-    color: 'Azul',
+    color: 'Negro',
     precio: 52000,
     imagen: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=400&auto=format&fit=crop&q=80'
   }
@@ -84,6 +86,40 @@ export default function App() {
     setCarrito(carrito.filter((_, index) => index !== indexAEliminar));
   };
 
+  const actualizarPedidoEstado = async (pedidoId, estadoNuevo) => {
+    try {
+      const pedidoActual = pedidos.find((p) => (p._id || p.id) === pedidoId);
+      if (!pedidoActual) {
+        throw new Error('Pedido no encontrado');
+      }
+
+      const pedidoActualizado = {
+        ...pedidoActual,
+        estado: estadoNuevo,
+      };
+
+      await actualizarCompra(pedidoId, pedidoActualizado);
+      setPedidos((prevPedidos) =>
+        prevPedidos.map((pedido) =>
+          (pedido._id || pedido.id) === pedidoId ? { ...pedido, estado: estadoNuevo } : pedido
+        )
+      );
+    } catch (err) {
+      console.error('Error al actualizar estado del pedido:', err);
+      setError('No se pudo actualizar el estado del pedido. Intenta de nuevo.');
+    }
+  };
+
+  const eliminarPedido = async (pedidoId) => {
+    try {
+      await eliminarCompra(pedidoId);
+      setPedidos((prevPedidos) => prevPedidos.filter((pedido) => (pedido._id || pedido.id) !== pedidoId));
+    } catch (err) {
+      console.error('Error al eliminar pedido:', err);
+      setError('No se pudo eliminar el pedido. Intenta de nuevo.');
+    }
+  };
+
   // Guardar pedido al completar formulario
   const procesarPedido = async (datosCliente, items, total) => {
     try {
@@ -121,7 +157,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ fontFamily: 'Arial, sans-serif', color: '#333', backgroundColor: '#f8fafc', minHeight: '100vh' }}>
+    <div style={{ fontFamily: 'Arial, sans-serif', color: '#333', backgroundColor: '#f8fafc', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       
       {/* NAVEGACIÓN PRINCIPAL */}
       <Navbar 
@@ -131,6 +167,8 @@ export default function App() {
         cantidadPedidos={pedidos.length}
       />
 
+      <Hero />
+
       {/* MENSAJE DE ERROR */}
       {error && (
         <div style={{ backgroundColor: '#fee', padding: '1rem', textAlign: 'center', color: '#c33', fontWeight: 'bold' }}>
@@ -138,37 +176,45 @@ export default function App() {
         </div>
       )}
 
-      {/* INDICADOR DE CARGA */}
-      {cargando ? (
-        <div style={{ textAlign: 'center', padding: '3rem', fontSize: '1.2rem', color: '#666' }}>
-          Cargando productos...
-        </div>
-      ) : (
-        <>
-          {/* VISTA 1: CATÁLOGO DE PRODUCTOS */}
-          {vistaActual === 'productos' && (
-            <ProductCatalog 
-              productos={productos}
-              onAgregarAlCarrito={agregarAlCarrito}
-            />
-          )}
+      {/* CONTENIDO PRINCIPAL */}
+      <main style={{ flex: 1 }}>
+        {cargando ? (
+          <div style={{ textAlign: 'center', padding: '3rem', fontSize: '1.2rem', color: '#666' }}>
+            Cargando productos...
+          </div>
+        ) : (
+          <>
+            {/* VISTA 1: CATÁLOGO DE PRODUCTOS */}
+            {vistaActual === 'productos' && (
+              <ProductCatalog 
+                productos={productos}
+                onAgregarAlCarrito={agregarAlCarrito}
+              />
+            )}
 
-          {/* VISTA 2: DETALLE Y CHECKOUT DEL CARRITO */}
-          {vistaActual === 'carrito' && (
-            <ShoppingCart 
-              carrito={carrito}
-              onEliminarDelCarrito={eliminarDelCarrito}
-              onProcesarPedido={procesarPedido}
-              onVerProductos={() => setVistaActual('productos')}
-            />
-          )}
+            {/* VISTA 2: DETALLE Y CHECKOUT DEL CARRITO */}
+            {vistaActual === 'carrito' && (
+              <ShoppingCart 
+                carrito={carrito}
+                onEliminarDelCarrito={eliminarDelCarrito}
+                onProcesarPedido={procesarPedido}
+                onVerProductos={() => setVistaActual('productos')}
+              />
+            )}
 
-          {/* VISTA 3: PEDIDOS REALIZADOS */}
-          {vistaActual === 'pedidos' && (
-            <OrdersList pedidos={pedidos} />
-          )}
-        </>
-      )}
+            {/* VISTA 3: PEDIDOS REALIZADOS */}
+            {vistaActual === 'pedidos' && (
+              <OrdersList 
+                pedidos={pedidos} 
+                onActualizarPedido={actualizarPedidoEstado} 
+                onEliminarPedido={eliminarPedido}
+              />
+            )}
+          </>
+        )}
+      </main>
+
+      <Footer />
 
     </div>
   );

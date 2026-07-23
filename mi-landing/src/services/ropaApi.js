@@ -46,3 +46,45 @@ export const crearCompra = async (datosCompra) => {
     throw error;
   }
 };
+
+export const actualizarCompra = async (id, datosActualizados) => {
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datosActualizados),
+    });
+
+    if (!respuesta.ok) {
+      const texto = await respuesta.text();
+      throw new Error(`Error al actualizar compra: ${texto}`);
+    }
+
+    const data = await respuesta.json();
+    console.log('Compra actualizada:', data);
+    return data;
+  } catch (error) {
+    console.error('Error al actualizar compra:', error);
+    throw error;
+  }
+};
+
+export const eliminarCompra = async (id) => {
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+    });
+
+    if (!respuesta.ok) {
+      const texto = await respuesta.text();
+      throw new Error(`Error al eliminar compra: ${texto}`);
+    }
+
+    const data = await respuesta.json();
+    console.log('Compra eliminada:', data);
+    return data;
+  } catch (error) {
+    console.error('Error al eliminar compra:', error);
+    throw error;
+  }
+};
