@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "API Ropa - EcoWear",
+    "description": "Colección de endpoints para la tienda de ropa ecológica",
+    "baseUrl": "https://apiclases.inacode.cl"
+  },
+  "endpoints": [
+    {
+      "name": "GET - Obtener todos los productos",
+      "method": "GET",
+      "url": "https://apiclases.inacode.cl/ropa",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "name": "GET - Obtener producto por ID",
+      "method": "GET",
+      "url": "https://apiclases.inacode.cl/ropa/665f1234567890abc",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "name": "POST - Crear nuevo producto",
+      "method": "POST",
+      "url": "https://apiclases.inacode.cl/ropa",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "nombre": "Polera de Algodón Orgánico",
+        "precio": 25990,
+        "tipo": "Polera",
+        "talla": "M",
+        "color": "blanco",
+        "imagen": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400"
+      }
+    },
+    {
+      "name": "PUT - Actualizar producto",
+      "method": "PUT",
+      "url": "https://apiclases.inacode.cl/ropa/665f1234567890abc",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "nombre": "Polera de Algodón Orgánico Premium",
+        "precio": 27990,
+        "tipo": "Polera",
+        "talla": "M",
+        "color": "blanco",
+        "imagen": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400"
+      }
+    },
+    {
+      "name": "DELETE - Eliminar producto",
+      "method": "DELETE",
+      "url": "https://apiclases.inacode.cl/ropa/665f1234567890abc",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "name": "POST - Crear compra (ropa_compras)",
+      "method": "POST",
+      "url": "https://apiclases.inacode.cl/ropa_compras",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "cliente": {
+          "nombre": "Camila Rojas",
+          "email": "camila@correo.com",
+          "direccion": "Los Aromos 45, Santiago"
+        },
+        "items": [
+          {
+            "productoId": "665f1234567890abc",
+            "nombre": "Polera Orgánica",
+            "talla": "M",
+            "color": "verde",
+            "precio": 15990,
+            "cantidad": 1
+          },
+          {
+            "productoId": "665f9876543210def",
+            "nombre": "Pantalón Reciclado",
+            "talla": "32",
+            "color": "azul",
+            "precio": 38000,
+            "cantidad": 1
+          }
+        ],
+        "total": 53990,
+        "estado": "pendiente",
+        "fecha": "2026-07-23"
+      }
+    },
+    {
+      "name": "Ejemplo de respuesta - Productos",
+      "note": "Esta es la estructura que espera la aplicación",
+      "response": {
+        "datos": [
+          {
+            "_id": "665f1234567890abc",
+            "nombre": "Polera de Algodón Orgánico",
+            "precio": 25000,
+            "tipo": "Polera",
+            "talla": "M",
+            "color": "blanco",
+            "imagen": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400&auto=format&fit=crop&q=80"
+          },
+          {
+            "_id": "665f9876543210def",
+            "nombre": "Pantalón Reciclado Ecovida",
+            "precio": 38000,
+            "tipo": "Pantalón",
+            "talla": "42",
+            "color": "negro",
+            "imagen": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400&auto=format&fit=crop&q=80"
+          },
+          {
+            "_id": "665fabcd1234efgh",
+            "nombre": "Vestido Sustentable de Lino",
+            "precio": 45000,
+            "tipo": "Vestido",
+            "talla": "S",
+            "color": "beige",
+            "imagen": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&auto=format&fit=crop&q=80"
+          }
+        ]
+      }
+    }
+  ]
+}

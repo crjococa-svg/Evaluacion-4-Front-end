@@ -1,50 +1,55 @@
-import React, { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { pedidosApi } from '../services/pedidosApi';
+import { getPedido, eliminarPedido } from '../services/pedidosApi';
 
 export default function EliminarPedido() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [pedido, setPedido] = useState(null);
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [pedido, setPedido] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
 
-  useEffect(() => {
-    pedidosApi.getPedidoById(id).then(setPedido).catch(console.error);
-  }, [id]);
+    useEffect(() => {
+        getPedido(id)
+            .then(setPedido)
+            .catch((err) => setError(err.message))
+            .finally(() => setCargando(false));
+    }, [id]);
 
-  const handleConfirmarEliminar = async () => {
-    try {
-      await pedidosApi.deletePedido(id);
-      alert("🗑️ Registro eliminado con éxito de la API");
-      navigate("/");
-    } catch (error) {
-      alert("Error al eliminar el registro");
-    }
-  };
+    const handleEliminar = async () => {
+        try {
+            await eliminarPedido(id);
+            navigate('/ver');
+        } catch (err) {
+            setError(err.message || 'Error al eliminar el pedido');
+        }
+    };
 
-  return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-6 bg-white p-5 rounded shadow-sm text-center">
-          <h3 className="text-danger fw-bold mb-3">¿Eliminar Compra?</h3>
-          <p className="text-muted">Esta acción no se puede deshacer en la base de datos de INACAP.</p>
-          
-          {pedido && (
-            <div className="alert alert-light border my-3 text-start">
-              <strong>Cliente:</strong> {pedido.cliente?.nombre}<br />
-              <strong>Total:</strong> ${pedido.total?.toLocaleString('es-CL')}
+    if (cargando) return <div className="text-center py-5"><div className="spinner-border text-success"></div></div>;
+
+    return (
+        <div className="container my-4 col-md-8 col-lg-6">
+            <div className="card border-danger shadow-sm p-4">
+                <h3 className="text-danger mb-3">
+                    <i className="bi bi-exclamation-triangle me-2"></i>Confirmar Eliminación
+                </h3>
+                {error && <div className="alert alert-danger">{error}</div>}
+                <p>¿Estás seguro de que deseas eliminar el pedido <strong>#{id}</strong>?</p>
+                {pedido && (
+                    <div className="bg-light p-3 rounded mb-3">
+                        <p className="mb-1"><strong>Cliente:</strong> {pedido.client || pedido.cliente}</p>
+                        <p className="mb-0"><strong>Producto:</strong> {pedido.producto || pedido.descripcion}</p>
+                    </div>
+                )}
+                <div className="d-flex justify-content-end gap-2">
+                    <button className="btn btn-secondary" onClick={() => navigate('/ver')}>
+                        Cancelar
+                    </button>
+                    <button className="btn btn-danger" onClick={handleEliminar}>
+                        Eliminar Definitivamente
+                    </button>
+                </div>
             </div>
-          )}
-
-          <div className="d-flex justify-content-center gap-3 mt-4">
-            <button className="btn btn-secondary px-4" onClick={() => navigate("/")}>
-              Cancelar
-            </button>
-            <button className="btn btn-danger px-4" onClick={handleConfirmarEliminar}>
-              Sí, Eliminar
-            </button>
-          </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 }

@@ -1,41 +1,38 @@
-import React, { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { pedidosApi } from '../services/pedidosApi';
+import { getPedido, actualizarPedido } from '../services/pedidosApi';
 import PedidoForm from '../components/PedidoForm';
 
 export default function EditarPedido() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [pedido, setPedido] = useState(null);
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [pedido, setPedido] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
 
-  useEffect(() => {
-    pedidosApi.getPedidoById(id).then(setPedido).catch(console.error);
-  }, [id]);
+    useEffect(() => {
+        getPedido(id)
+            .then(setPedido)
+            .catch((err) => setError(err.message))
+            .finally(() => setCargando(false));
+    }, [id]);
 
-  const handleActualizar = async (pedidoActualizado) => {
-    try {
-      await pedidosApi.updatePedido(id, pedidoActualizado);
-      alert("📝 Registro actualizado correctamente");
-      navigate("/");
-    } catch (error) {
-      alert("Error al actualizar");
-    }
-  };
+    const handleActualizar = async (datos) => {
+        try {
+            await actualizarPedido(id, datos);
+            navigate('/ver');
+        } catch (err) {
+            setError(err.message || 'Error al actualizar pedido');
+        }
+    };
 
-  return (
-    <div className="container py-5">
-      <h2 className="fw-bold text-center mb-4" style={{ color: 'var(--eco-verde-oscuro)' }}>
-        ✏️ Editar Compra ({id})
-      </h2>
-      <div className="row justify-content-center">
-        <div className="col-lg-9">
-          {pedido ? (
-            <PedidoForm pedidoInicial={pedido} onSubmit={handleActualizar} tituloBoton="Guardar Cambios" />
-          ) : (
-            <p className="text-center">Cargando datos...</p>
-          )}
+    if (cargando) return <div className="text-center py-5"><div className="spinner-border text-success"></div></div>;
+    if (error) return <div className="container my-4"><div className="alert alert-danger">{error}</div></div>;
+
+    return (
+        <div className="container my-4 col-md-8 col-lg-6">
+            <h2 className="mb-4">Editar Pedido #{id}</h2>
+            <PedidoForm initialData={pedido} onSubmit={handleActualizar} textoBoton="Guardar Cambios" />
         </div>
-      </div>
-    </div>
-  );
+    );
 }
